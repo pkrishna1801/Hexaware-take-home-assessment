@@ -3,18 +3,20 @@ import re
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from elasticsearch import Elasticsearch
 from sentence_transformers import SentenceTransformer
+from config import Config
 
 class HybridSearchAssistant:
     def __init__(self):
         # Initialize Elasticsearch client
+        self.cfg = Config()
         self.es_client = Elasticsearch(
-            hosts=["http://localhost:9200"],
+            hosts=[self.cfg.ELASTICSEARCH_URL],
             verify_certs=False,
             ssl_show_warn=False
         )
         
         # Initialize sentence transformer
-        self.sentence_model = SentenceTransformer('all-MiniLM-L6-v2')
+        self.sentence_model = SentenceTransformer(self.cfg.SENTENCE_TRANSFORMER_MODEL)
         
         # Configure quantization for efficient GPU usage
         bnb_config = BitsAndBytesConfig(
@@ -25,7 +27,7 @@ class HybridSearchAssistant:
         )
 
         # Initialize LLM and tokenizer
-        model_name = "mistralai/Mistral-7B-Instruct-v0.1"
+        model_name = self.cfg.LLM_MODEL_NAME
         print("Loading Mistral 7B with 4-bit quantization...")
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModelForCausalLM.from_pretrained(
@@ -36,8 +38,8 @@ class HybridSearchAssistant:
         )
         
         # Configuration
-        self.index_name = "pdf_documents_hybrid"
-        self.elser_model_id = ".elser_model_2"
+        self.index_name = self.cfg.INDEX_NAME
+        self.elser_model_id = self.cfg.ELSER_MODEL_ID
         print("HybridSearchAssistant initialized with quantized Mistral 7B")
     
     def _is_unsafe_question(self, question: str) -> bool:

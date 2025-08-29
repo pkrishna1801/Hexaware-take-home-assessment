@@ -24,7 +24,7 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
     handlers=[logging.FileHandler("ingest.log"), logging.StreamHandler()],
 )
-logger = logging.getLogger("GdownManager")
+logger = logging.getLogger("esManager")
 
 class ESManager:
     def __init__(self, cfg: Config):
